@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123d30">
+<title>North Pole Classified — Elf Video Hunt</title>
+<style>
+  :root { --red:#b92332; --green:#174b38; --cream:#fff8e8; --gold:#f3c969; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:grid; place-items:center; padding:22px;
+    color:var(--cream); font-family:Georgia,"Times New Roman",serif;
+    background:radial-gradient(circle at top,#286247 0,#123d30 48%,#09251e 100%);
+  }
+  .card {
+    width:min(100%,580px); padding:30px 24px; text-align:center;
+    background:rgba(7,28,22,.9); border:2px solid var(--gold);
+    border-radius:22px; box-shadow:0 18px 60px #0008;
+  }
+  .stamp { color:var(--gold); letter-spacing:.18em; font:bold 11px Arial,sans-serif; }
+  h1 { margin:12px 0 8px; font-size:clamp(30px,7vw,48px); line-height:1.05; }
+  h2 { color:var(--gold); }
+  .sub { color:#e5dfcc; line-height:1.5; }
+  .ornament { font-size:30px; margin:14px 0; }
+  input {
+    width:100%; padding:16px; margin:16px 0 10px; border-radius:12px;
+    border:2px solid #d7c58d; background:#fffaf0; color:#17251d;
+    font-size:18px; text-align:center; letter-spacing:.08em;
+  }
+  button {
+    width:100%; padding:15px; border:0; border-radius:12px; cursor:pointer;
+    background:var(--red); color:white; font-size:16px; font-weight:bold;
+  }
+  button:hover { filter:brightness(1.12); }
+  button:focus-visible,input:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+  #message { min-height:26px; margin:12px 0 0; color:var(--gold); }
+  #videoArea { display:none; margin-top:22px; }
+  .videoFrame { width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:14px; background:#000; }
+  video { display:block; width:100%; height:100%; object-fit:contain; }
+  .back { margin-top:14px; background:var(--green); }
+  .tiny { margin-top:22px; font:12px Arial,sans-serif; color:#c7d4c8; }
+  .tag { display:inline-block; margin:5px 0 12px; padding:6px 10px;
+    border:1px solid var(--gold); border-radius:99px; color:var(--gold);
+    font:11px Arial,sans-serif; letter-spacing:.1em; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="stamp">★ NORTH POLE • TOP SECRET ★</div>
+  <div class="ornament">🎄 🧝 🎁</div>
+  <h1>Elf Video Hunt</h1>
+  <p class="sub">A classified message has been recovered.<br>Enter the secret code you found somewhere in the house.</p>
+
+  <section id="entryArea">
+    <input id="codeInput" type="text" placeholder="ENTER SECRET CODE" autocomplete="off" aria-label="Secret code">
+    <button id="unlockButton">UNLOCK THE VIDEO</button>
+    <p id="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="videoArea">
+    <div class="tag" id="videoTag">CLASSIFIED FOOTAGE</div>
+    <h2 id="videoTitle">You found a secret!</h2>
+    <p id="videoCaption" class="sub"></p>
+    <div class="videoFrame" id="videoFrame"></div>
+    <button class="back" id="backButton">← BACK TO THE CODE SCREEN</button>
+  </section>
+
+  <p class="tiny">AUTHORIZED ELF PERSONNEL ONLY • DO NOT TELL SANTA</p>
+</main>
+
+<script>
+/*
+  EDIT YOUR HUNT:
+  Upload your video files into a folder named "videos" in your GitHub
+  repository. Then edit each code, title, caption and video filename below.
+
+  Example: videos/video1.mp4
+  Use MP4 (H.264) for the best browser compatibility.
+  Add more entries by copying one whole object and changing its details.
+*/
+const videos = [
+  {
+    code: "SNOWBALL",
+    title: "CLASSIFIED VIDEO #1",
+    caption: "The elf has something important to show you.",
+    url: "videos/video1.mp4"
+  },
+  {
+    code: "GINGERBREAD",
+    title: "CLASSIFIED VIDEO #2",
+    caption: "Santa has asked us not to discuss this footage.",
+    url: "videos/video2.mp4"
+  },
+  {
+    code: "NORTHPOLE",
+    title: "CLASSIFIED VIDEO #3",
+    caption: "This is already getting out of hand.",
+    url: "videos/video3.mp4"
+  },
+  {
+    code: "MISTLETOE",
+    title: "CLASSIFIED VIDEO #4",
+    caption: "The elf insists this is important evidence.",
+    url: "videos/video4.mp4"
+  },
+  {
+    code: "JINGLEBELLS",
+    title: "CLASSIFIED VIDEO #5",
+    caption: "You were never supposed to see this.",
+    url: "videos/video5.mp4"
+  }
+];
+
+// Optional special ending code. Replace this code and video when ready.
+const finalVideo = {
+  code: "FINALMISSION",
+  title: "YOU COMPLETED THE ELF VIDEO HUNT!",
+  caption: "Congratulations. Santa's extremely questionable secret files are now yours.",
+  url: "videos/final-video.mp4"
+};
+
+const entryArea = document.getElementById("entryArea");
+const videoArea = document.getElementById("videoArea");
+const input = document.getElementById("codeInput");
+const message = document.getElementById("message");
+const frame = document.getElementById("videoFrame");
+
+function normalizeCode(value) {
+  return value.trim().toUpperCase().replace(/\s+/g, "");
+}
+
+function showVideo(item, isFinal) {
+  document.getElementById("videoTitle").textContent = item.title;
+  document.getElementById("videoCaption").textContent = item.caption || "";
+  document.getElementById("videoTag").textContent =
+    isFinal ? "★ FINAL CLASSIFIED MESSAGE ★" : "CLASSIFIED FOOTAGE";
+
+  frame.replaceChildren();
+  const video = document.createElement("video");
+  video.src = item.url;
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.onerror = () => {
+    document.getElementById("videoCaption").textContent =
+      "Video not found yet — check that the filename and folder match the website settings.";
+  };
+  frame.appendChild(video);
+
+  entryArea.style.display = "none";
+  videoArea.style.display = "block";
+}
+
+function unlock() {
+  const code = normalizeCode(input.value);
+  if (!code) {
+    message.textContent = "Type in a code first, detective.";
+    return;
+  }
+
+  const regularMatch = videos.find(item => normalizeCode(item.code) === code);
+  if (regularMatch) {
+    showVideo(regularMatch, false);
+    return;
+  }
+
+  if (normalizeCode(finalVideo.code) === code) {
+    showVideo(finalVideo, true);
+    return;
+  }
+
+  message.textContent = "❌ ACCESS DENIED. The elf says: that code is colder than a snowman's feet.";
+}
+
+document.getElementById("unlockButton").addEventListener("click", unlock);
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") unlock();
+});
+
+document.getElementById("backButton").addEventListener("click", () => {
+  const currentVideo = frame.querySelector("video");
+  if (currentVideo) {
+    currentVideo.pause();
+    currentVideo.removeAttribute("src");
+    currentVideo.load();
+  }
+  frame.replaceChildren();
+  videoArea.style.display = "none";
+  entryArea.style.display = "block";
+  input.value = "";
+  message.textContent = "";
+  input.focus();
+});
+</script>
+</body>
+</html>
